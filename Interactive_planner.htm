@@ -1,0 +1,678 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Unit Planner: Energy &amp; Work</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony (Warm Neutrals with Muted Teal Accent) -->
+    <!-- Application Structure Plan: A dashboard-style SPA with a fixed vertical sidebar for navigation between a 'Unit Overview' and 7 distinct lesson pages. This non-linear structure allows teachers to quickly access specific lesson components (e.g., vocabulary, plenary) without scrolling through the entire document. The overview provides a high-level summary, and each lesson page uses interactive accordions for vocabulary to reduce clutter and encourage active engagement. This design prioritizes quick reference and usability over a simple linear document transfer. -->
+    <!-- Visualization & Content Choices: Unit Progression -> Goal: Show educational flow -> Presentation: HTML/CSS horizontal stepper diagram -> Interaction: Clicks navigate to lessons. Justification: Provides a visual map of the unit's structure. Vocabulary -> Goal: Inform & Engage -> Presentation: Interactive accordion list -> Interaction: Click term to reveal definition. Justification: Reduces visual noise and encourages active recall by the teacher. All other content is presented in structured tables and text blocks for clarity. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<style>body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #44403c;
+        }
+        .nav-item.active {
+            background-color: #0d9488;
+            color: white;
+            font-weight: 600;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .vocab-term {
+            cursor: pointer;
+        }
+        .vocab-term .arrow {
+            transition: transform 0.3s;
+        }
+        .vocab-term.open .arrow {
+            transform: rotate(90deg);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #e7e5e4;
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+        th {
+            background-color: #f5f5f4;
+        }
+        h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #1c1917;
+            border-bottom: 2px solid #0d9488;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1c1917;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }</style>
+<div class="flex flex-col md:flex-row min-h-screen"><!-- Sidebar Navigation -->
+  <nav id="sidebar-nav" class="w-full md:w-64 bg-white md:border-r border-b md:border-b-0 border-stone-200 flex-shrink-0">
+    <div class="p-6">
+      <h1 class="text-xl font-bold text-stone-800">Unit 3: Energy &amp; Work</h1>
+      <p class="text-sm text-stone-500 mt-1">Grade 11 Non-AP Physics</p>
+    </div>
+    <ul class="flex flex-row md:flex-col p-3 md:p-4 space-x-2 md:space-x-0 md:space-y-2 overflow-x-auto">
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200 active" data-target="overview">Unit Overview</a>
+      </li>
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200" data-target="lesson-1">Lesson 1</a>
+      </li>
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200" data-target="lesson-2">Lesson 2</a>
+      </li>
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200" data-target="lesson-3">Lesson 3</a>
+      </li>
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200" data-target="lesson-4">Lesson 4</a>
+      </li>
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200" data-target="lesson-5">Lesson 5</a>
+      </li>
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200" data-target="lesson-6">Lesson 6</a>
+      </li>
+      <li>
+        <a href="#" class="nav-item flex items-center px-4 py-2.5 text-stone-600 rounded-lg hover:bg-teal-50 hover:text-teal-700 transition-colors duration-200" data-target="lesson-7">Lesson 7</a>
+      </li>
+    </ul>
+  </nav>
+        <!-- Main Content -->
+  <main class="flex-1 p-6 sm:p-8 md:p-10"><!-- Unit Overview -->
+    <section id="overview" class="content-section active">
+      <h2>Unit Overview</h2>
+      <p class="text-stone-600 mb-8 max-w-3xl">This interactive planner outlines a 7-lesson unit on Energy and Work for Grade 11 non-AP Physics. The unit is designed to build a strong conceptual understanding, progressing from fundamental definitions to complex problem-solving. Use the navigation to explore each lesson's objectives, activities, and vocabulary.</p>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg border border-stone-200">
+          <h3 class="font-semibold text-lg text-teal-800 !mt-0 !mb-2">Anchoring Concept</h3>
+          <p class="text-stone-600">The entire unit is anchored by the fundamental principle of **Conservation of Energy**, emphasizing that energy can be transferred and transformed but never created or destroyed.</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg border border-stone-200">
+          <h3 class="font-semibold text-lg text-teal-800 !mt-0 !mb-2">AERO Standards</h3>
+          <ul class="list-disc list-inside text-stone-600 space-y-1">
+            <li>
+              <span class="font-semibold">PS.E.1:</span> Analyze how energy is transferred and transformed.
+            </li>
+            <li>
+              <span class="font-semibold">PS.E.2:</span> Apply conservation of energy to mechanical systems.
+            </li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 rounded-lg border border-stone-200 lg:col-span-2">
+          <h3 class="font-semibold text-lg text-teal-800 !mt-0 !mb-2">Key Topics</h3>
+          <div class="flex flex-wrap gap-3 mt-4">
+            <span class="bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm font-medium">Work &amp; Energy Transfer</span>
+            <span class="bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm font-medium">Kinetic Energy</span>
+            <span class="bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm font-medium">Potential Energy</span>
+            <span class="bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm font-medium">Conservation of Mechanical Energy</span>
+            <span class="bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm font-medium">Power &amp; Efficiency</span>
+            <span class="bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm font-medium">Non-Conservative Forces</span>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-lg border border-stone-200 lg:col-span-2">
+          <h3 class="font-semibold text-lg text-teal-800 !mt-0 !mb-2">Assessments</h3>
+          <ul class="list-disc list-inside text-stone-600 space-y-2 mt-4">
+            <li>**Lab:** Pendulum or spring-mass energy system to empirically test conservation principles.</li>
+            <li>**Calculations:** Problem set or quiz focusing on the mathematical application of energy and work formulas.</li>
+            <li>**Simulation Write-up:** Analysis of the Energy Skate Park simulation to describe energy transformations, especially with non-conservative forces.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+            <!-- Lesson 1 -->
+    <section id="lesson-1" class="content-section">
+      <h2>Lesson 1: Doing Work and Transferring Energy</h2>
+      <p class="text-stone-600 mb-6">This lesson introduces the physics definition of Work and establishes its connection to Energy transfer.</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Learning Objectives (LOs)</th>
+              <th>Suggested Instructional Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>LO 1:</strong> Define 
+                <strong>Work</strong> in the physics context, recognizing that force and displacement must be parallel.
+              </td>
+              <td>
+                <strong>Mini-Lecture &amp; Derivation:</strong> Define W = Fd cos(θ). Use practical examples like lifting, pushing, and carrying.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 2:</strong> Calculate work done by a constant force, including cases where work is positive, negative, or zero.
+              </td>
+              <td>
+                <strong>Group Problem Solving:</strong> Assign 4-5 scenarios (e.g., pulling a sled at an angle, friction acting on a sliding block, carrying a book horizontally) and have small groups calculate W.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 3:</strong> Introduce the concept of 
+                <strong>Energy</strong> as the capacity to do work, establishing the units (Joules).
+              </td>
+              <td>
+                <strong>Quick Demo:</strong> Rub hands together quickly (demonstrating work turning into thermal energy). Connect the unit of 
+                <strong>Joule</strong> to Newton ⋅ meter.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Key Vocabulary</h3>
+      <div class="space-y-3">
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Work</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The process of energy transfer that occurs when a force causes an object to be displaced. Mathematically, W = Fd cos(θ).</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Energy</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The ability or capacity to do work.</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Joule (J)</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The standard SI unit for both work and energy. One Joule is equal to one Newton ⋅ meter (1 J = 1 N ⋅ m).</div>
+        </div>
+      </div>
+      <h3>Plenary (Closing Activity)</h3>
+      <div class="bg-white p-5 rounded-lg border border-stone-200 italic">
+        <p>
+          <strong>Think-Pair-Share Exit Ticket:</strong> Present the statement, "A student carries a 10 kg backpack 50 m across level ground." Ask: "Is the student doing work on the backpack? Explain your answer using the physics definition of work." (Answer: Zero work, as the force is perpendicular to the displacement.)
+        </p>
+      </div>
+    </section>
+            <!-- Lesson 2 -->
+    <section id="lesson-2" class="content-section">
+      <h2>Lesson 2: Forms of Mechanical Energy - KE and GPE</h2>
+      <p class="text-stone-600 mb-6">This lesson defines the two primary forms of mechanical energy: kinetic energy (of motion) and gravitational potential energy (of position).</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Learning Objectives (LOs)</th>
+              <th>Suggested Instructional Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>LO 1:</strong> Define 
+                <strong>Kinetic Energy (KE)</strong> and apply the formula KE = ½mv
+                <sup>2</sup>.
+              </td>
+              <td>
+                <strong>Example Problem Walkthrough:</strong> Compare the KE of a slow truck vs. a fast bicycle to highlight the dependence on mass and velocity (velocity is squared, so it dominates).
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 2:</strong> Define 
+                <strong>Gravitational Potential Energy (GPE)</strong> and apply the formula GPE = mgh.
+              </td>
+              <td>
+                <strong>Reference Point Discussion:</strong> Discuss why GPE is relative. Use a whiteboard example of calculating GPE for the same book relative to the floor, the desk, and the ceiling.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 3:</strong> Define 
+                <strong>Mechanical Energy (E
+                  <sub>M</sub>)
+                </strong> as the sum of KE and GPE.
+              </td>
+              <td>
+                <strong>Concept Mapping:</strong> Draw a simple system (e.g., a ball thrown straight up) and label the points where GPE, KE, and E
+                <sub>M</sub> are maximum or minimum.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Key Vocabulary</h3>
+      <div class="space-y-3">
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Kinetic Energy (KE)</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">Energy of motion. Dependent on an object's mass (m) and speed (v).</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Gravitational Potential Energy (GPE)</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">Stored energy due to an object's position relative to a reference level, dependent on mass (m), gravity (g), and height (h).</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Mechanical Energy (E
+              <sub>M</sub>)
+            </span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The total energy of a system due to motion and position; the sum of its kinetic and potential energies (E
+            <sub>M</sub> = KE + GPE).
+          </div>
+        </div>
+      </div>
+      <h3>Plenary (Closing Activity)</h3>
+      <div class="bg-white p-5 rounded-lg border border-stone-200 italic">
+        <p>
+          <strong>3-2-1 Summary:</strong> Students write: 
+          <strong>3</strong> key variables affecting energy (m, v, h), 
+          <strong>2</strong> major forms of mechanical energy (KE, GPE), and 
+          <strong>1</strong> question they still have.
+        </p>
+      </div>
+    </section>
+            <!-- Lesson 3 -->
+    <section id="lesson-3" class="content-section">
+      <h2>Lesson 3: Conservation of Mechanical Energy (Ideal Systems)</h2>
+      <p class="text-stone-600 mb-6">Here, students apply the Law of Conservation of Energy to ideal (frictionless) systems, analyzing the transformation between KE and GPE.</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Learning Objectives (LOs)</th>
+              <th>Suggested Instructional Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>LO 1:</strong> State and apply the 
+                <strong>Law of Conservation of Mechanical Energy</strong> (E
+                <sub>M,i</sub> = E
+                <sub>M,f</sub>).
+              </td>
+              <td>
+                <strong>Concept Application:</strong> Walk through a detailed problem: a skier starts from rest at the top of a frictionless hill. Calculate their speed at the bottom using GPE
+                <sub>i</sub> = KE
+                <sub>f</sub>.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 2:</strong> Analyze energy transformations between KE and GPE in a closed, ideal system (e.g., a pendulum).
+              </td>
+              <td>
+                <strong>Lab Preparation/Activity:</strong> If using the pendulum lab, have students predict the KE and GPE values at various points. If using the spring, introduce 
+                <strong>Elastic Potential Energy (EPE = ½kx
+                  <sup>2</sup>)
+                </strong> here and apply conservation between EPE and KE.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 3:</strong> Use conservation of energy principles to solve for unknown variables like speed or height.
+              </td>
+              <td>
+                <strong>Paired Practice:</strong> Give students 2-3 scaffolded problems involving objects on ramps or in freefall, requiring only KE and GPE.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Key Vocabulary</h3>
+      <div class="space-y-3">
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Conservation of Energy</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">A fundamental principle stating that energy cannot be created or destroyed, only transferred from one form to another, or from one object/system to another.</div>
+        </div>
+      </div>
+      <h3>Plenary (Closing Activity)</h3>
+      <div class="bg-white p-5 rounded-lg border border-stone-200 italic">
+        <p>
+          <strong>"Spot the Error" Challenge:</strong> Provide a solved conservation problem that contains a conceptual error (e.g., setting the maximum GPE equal to the final velocity, not KE). Students must identify and correct the mistake.
+        </p>
+      </div>
+    </section>
+            <!-- Lesson 4 -->
+    <section id="lesson-4" class="content-section">
+      <h2>Lesson 4: Work and Energy in Real Systems (Non-Conservative Forces)</h2>
+      <p class="text-stone-600 mb-6">This lesson introduces the complexities of real-world systems by distinguishing between conservative and non-conservative forces like friction, and applying the Work-Energy Theorem.</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Learning Objectives (LOs)</th>
+              <th>Suggested Instructional Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>LO 1:</strong> Distinguish between 
+                <strong>Conservative</strong> (like gravity, spring force) and 
+                <strong>Non-Conservative</strong> (like friction, air resistance) forces.
+              </td>
+              <td>
+                <strong>Discussion:</strong> Explain that conservative forces return energy to the system, while non-conservative forces convert mechanical energy into 
+                <strong>Thermal Energy</strong>.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 2:</strong> Apply the Work-Energy Theorem (W
+                <sub>net</sub> = ΔKE) to simple situations where work changes the object's speed.
+              </td>
+              <td>
+                <strong>Whiteboard Examples:</strong> Calculate the distance a car takes to stop given its initial speed and the force of friction (work done by friction equals ΔKE).
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 3:</strong> Use the Energy Skate Park simulation to visually analyze energy transformation and dissipation due to non-conservative forces.
+              </td>
+              <td>
+                <strong>Assessment Activity:</strong> Start the Energy Skate Park simulation write-up by running a system 
+                <strong>with</strong> and 
+                <strong>without</strong> friction. Students observe where the "missing" mechanical energy goes.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Key Vocabulary</h3>
+      <div class="space-y-3">
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Non-Conservative Force</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">A force (like friction) for which the work done depends on the path taken. They convert mechanical energy into non-mechanical forms (e.g., heat/thermal energy).</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Work-Energy Theorem</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">States that the net work done on an object equals the change in the object's kinetic energy (W
+            <sub>net</sub> = ΔKE).
+          </div>
+        </div>
+      </div>
+      <h3>Plenary (Closing Activity)</h3>
+      <div class="bg-white p-5 rounded-lg border border-stone-200 italic">
+        <p>
+          <strong>Analogy Creation:</strong> Students create an analogy for non-conservative forces using a real-world scenario (e.g., "Non-conservative forces are like a leaky bucket, where water/energy escapes to the outside.")
+        </p>
+      </div>
+    </section>
+            <!-- Lesson 5 -->
+    <section id="lesson-5" class="content-section">
+      <h2>Lesson 5: Synthesis and Problem-Solving Practice</h2>
+      <p class="text-stone-600 mb-6">A crucial consolidation day where students practice choosing the correct energy principle to solve complex problems involving both conservative and non-conservative forces.</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Learning Objectives (LOs)</th>
+              <th>Suggested Instructional Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>LO 1:</strong> Analyze complex problems and determine the most appropriate method (Work-Energy Theorem or Conservation of Energy) to solve them.
+              </td>
+              <td>
+                <strong>Problem Sorting Activity:</strong> Give students 5-6 word problems. Have them *only* write down the initial governing equation (GPE
+                <sub>i</sub> = KE
+                <sub>f</sub> or W
+                <sub>nc</sub> + E
+                <sub>i</sub> = E
+                <sub>f</sub>) and justify their choice before solving.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 2:</strong> Solve multi-step problems involving both conservative and non-conservative forces simultaneously (e.g., a block sliding down a rough ramp).
+              </td>
+              <td>
+                <strong>Gallery Walk/Whiteboard Practice:</strong> Students solve mixed problems on whiteboards, sharing their steps for peer review and correction.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 3:</strong> Consolidate understanding of all energy forms and transfers covered in the unit so far.
+              </td>
+              <td>
+                <strong>Conceptual Review Quiz:</strong> A quick 5-question quiz focusing on definitions, units, and conceptual relationships (e.g., what happens to KE if mass is doubled?).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Key Vocabulary</h3>
+      <div class="space-y-3">
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Dissipation</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The process by which useful energy is spread out or wasted, usually into forms like thermal energy due to friction.</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Net Work</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The total work done on an object by all forces; equals the change in kinetic energy (W
+            <sub>net</sub> = ΔKE).
+          </div>
+        </div>
+      </div>
+      <h3>Plenary (Closing Activity)</h3>
+      <div class="bg-white p-5 rounded-lg border border-stone-200 italic">
+        <p>
+          <strong>Decision Tree Construction:</strong> Have students collaboratively draw a flow chart on the board: Start with a problem, the first decision node is "Is friction/air resistance present?", leading to different formula branches.
+        </p>
+      </div>
+    </section>
+            <!-- Lesson 6 -->
+    <section id="lesson-6" class="content-section">
+      <h2>Lesson 6: Power and Efficiency</h2>
+      <p class="text-stone-600 mb-6">This lesson introduces the concepts of Power (the rate of energy transfer) and Efficiency (the ratio of useful energy output to total input).</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Learning Objectives (LOs)</th>
+              <th>Suggested Instructional Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>LO 1:</strong> Define 
+                <strong>Power</strong> as the rate at which work is done or energy is transferred.
+              </td>
+              <td>
+                <strong>Power Equation Derivation:</strong> Introduce P = W/t. Show the alternate form, P = Fv, and discuss its utility for steady-speed situations (like a car cruising).
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 2:</strong> Calculate power using different given variables, and use the SI unit of the 
+                <strong>Watt (W)</strong>.
+              </td>
+              <td>
+                <strong>Stairs Lab (Quick Demo/Pre-Lab):</strong> Demonstrate the "Student Power Lab": measure mass, height, and time. Calculate the power output in Watts. Assign a few calculation problems.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 3:</strong> Define and calculate 
+                <strong>Efficiency</strong> as the ratio of useful energy output to total energy input.
+              </td>
+              <td>
+                <strong>Appliance Analysis:</strong> Give students the energy ratings for a common appliance (light bulb, engine, stove). Have them calculate and discuss its efficiency and where the "wasted" energy goes.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Key Vocabulary</h3>
+      <div class="space-y-3">
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Power</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The rate at which work is done or energy is transferred.</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Watt (W)</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The SI unit of power. One Watt is equal to one Joule per second (1 W = 1 J/s).</div>
+        </div>
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Efficiency</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">A measure of how much useful energy output is obtained from a given energy input, often expressed as a percentage: Efficiency = (Useful Energy Output / Total Energy Input) × 100%.</div>
+        </div>
+      </div>
+      <h3>Plenary (Closing Activity)</h3>
+      <div class="bg-white p-5 rounded-lg border border-stone-200 italic">
+        <p>
+          <strong>Quick Draw:</strong> Students have 30 seconds to sketch a diagram that represents the concepts of *Work*, *Energy*, and *Power* acting together in a single system.
+        </p>
+      </div>
+    </section>
+            <!-- Lesson 7 -->
+    <section id="lesson-7" class="content-section">
+      <h2>Lesson 7: Lab Assessment Day</h2>
+      <p class="text-stone-600 mb-6">A hands-on assessment where students apply their knowledge of energy conservation to a real mechanical system, collecting and analyzing data.</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Learning Objectives (LOs)</th>
+              <th>Suggested Instructional Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>LO 1:</strong> Accurately measure mass, distance, and time to calculate energy values in a mechanical system.
+              </td>
+              <td>
+                <strong>Lab Execution (Pendulum or Spring-Mass):</strong> Students work in teams to execute the lab, collecting data points necessary to calculate GPE at the start and KE/GPE at another point.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>LO 2:</strong> Analyze collected data to determine the energy lost to non-conservative forces (error analysis) and calculate the percentage of mechanical energy conserved.
+              </td>
+              <td>
+                <strong>Data Processing:</strong> Students calculate the initial total mechanical energy (E
+                <sub>M,i</sub>) and the final total mechanical energy (E
+                <sub>M,f</sub>) and calculate the percentage difference, attributing the loss to friction/air resistance.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Key Vocabulary</h3>
+      <div class="space-y-3">
+        <div class="border border-stone-200 rounded-lg">
+          <div class="vocab-term p-4 flex justify-between items-center bg-white rounded-t-lg">
+            <span class="font-semibold">Error Analysis</span>
+            <span class="arrow text-teal-600 font-bold text-xl">❯</span>
+          </div>
+          <div class="vocab-def p-4 border-t border-stone-200 bg-stone-50 hidden rounded-b-lg">The study and quantification of uncertainties in measurements and calculations.</div>
+        </div>
+      </div>
+      <h3>Plenary (Closing Activity)</h3>
+      <div class="bg-white p-5 rounded-lg border border-stone-200 italic">
+        <p>
+          <strong>Mini-Debrief:</strong> Ask groups: "Based on your data, was energy truly conserved? If not, where did the 'missing' energy go, and how could we improve the experiment?"
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-item');
+            const contentSections = document.querySelectorAll('.content-section');
+            function switchView(targetId) {
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+                const targetSection = document.getElementById(targetId);
+                const activeLink = document.querySelector(`.nav-item[data-target="${targetId}"]`);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                }
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+            }
+            document.getElementById('sidebar-nav').addEventListener('click', function(e) {
+                if (e.target.closest('.nav-item')) {
+                    e.preventDefault();
+                    const navItem = e.target.closest('.nav-item');
+                    const targetId = navItem.getAttribute('data-target');
+                    switchView(targetId);
+                }
+            });
+            const vocabTerms = document.querySelectorAll('.vocab-term');
+            vocabTerms.forEach(term => {
+                term.addEventListener('click', () => {
+                    term.classList.toggle('open');
+                    const definition = term.nextElementSibling;
+                    if (definition && definition.classList.contains('vocab-def')) {
+                        definition.classList.toggle('hidden');
+                    }
+                });
+            });
+        });</script>
